@@ -1,0 +1,29 @@
+{
+  "version": "2026-12-13.1",
+  "authority": "https://ai-act-service-desk.ec.europa.eu/en/ai-act-explorer",
+  "questions": {
+    "scope": "Is the system placed on the EU market, put into service in the EU, or is its output used in the EU? (Art. 2)",
+    "prohibited": "After reading Article 5, could the intended practice fall within a prohibited use, including its conditions?",
+    "product": "Is it an Annex I product or safety component AND subject to the relevant third-party conformity assessment? (Art. 6)",
+    "annex": "Does the intended use match an Annex III case, such as recruitment decisions or access to education?",
+    "profiling": "In that Annex III use, does it profile natural persons?",
+    "exception": "For an Annex III use, is the provider considering a documented Article 6 derogation?",
+    "interactive": "Does it interact directly with people, or create content covered by an Article 50 transparency case?",
+    "gpai": "Are you placing a general-purpose AI model itself on the market, rather than only using an existing model?"
+  },
+  "classes": [
+    {"if":{"scope":"no"},"label":"EU scope unresolved or potentially outside scope","refs":[2],"next":"Verify territorial scope, affected actors and exemptions. Do not equate this response with legal clearance."},
+    {"if":{"prohibited":"yes"},"label":"Potential prohibited practice","refs":[5],"next":"Pause the proposed use and seek qualified review of the specific practice, conditions and exceptions."},
+    {"if":{"product":"yes"},"label":"Potential high-risk product system","refs":[6],"next":"Confirm the applicable Annex I legislation, assessment route and any sector-specific qualifications."},
+    {"if":{"annex":"yes","profiling":"yes"},"label":"Likely high-risk Annex III profiling use","refs":[6],"next":"An Annex III profiling use cannot rely on the ordinary Article 6(3) derogation. Verify classification."},
+    {"if":{"annex":"yes","exception":"yes"},"label":"Annex III derogation requires documented review","refs":[6,49],"next":"Do not treat an asserted exception as an exemption. Check material influence, profiling, documentation and registration."},
+    {"if":{"annex":"yes"},"label":"Potential high-risk Annex III system","refs":[6],"next":"Map the exact intended use and any applicable qualifications against Annex III."},
+    {"if":{"scope":"yes","prohibited":"no","product":"no","annex":"no","interactive":"yes"},"label":"Transparency duties may apply","refs":[50],"next":"Identify the applicable disclosure or marking duty, exceptions, timing and responsible actor."},
+    {"if":{"scope":"yes","prohibited":"no","product":"no","annex":"no","interactive":"no","gpai":"no"},"label":"No elevated category identified by this limited screen","refs":[2,4,6,50],"next":"Document the reasoning and recheck when the use changes. This is not a finding of compliance."}
+  ],
+  "fallback":{"label":"Insufficient facts for a risk suggestion","refs":[2,3,5,6],"next":"Resolve unknown answers about intended use and parties; a repository alone does not establish them."},
+  "high_provider":{"refs":[9,10,11,12,13,14,15,16,43,49],"next":"Review risk management, data governance, technical files, logs, user information, oversight, robustness, conformity and registration."},
+  "high_deployer":{"refs":[26,27],"next":"Review instructions, oversight, monitoring and logs; check whether the fundamental-rights impact assessment requirement applies."},
+  "transparency":{"refs":[50],"next":"Check relevant provider versus deployer transparency duties, including disclosure or marking where applicable."},
+  "gpai_track":{"refs":[51,53,55],"next":"Assess the separate GPAI provider regime, downstream information, copyright policy and systemic-risk conditions. This is not the system risk category."}
+}
