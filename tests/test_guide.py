@@ -72,3 +72,36 @@ def test_scan_only_reads_supported_files_without_executing_them():
         assert scan("example/repo", client) == [("app.py", "torch")]
         with pytest.raises(ValueError):
             scan("https://example.test/data", client)
+
+
+@pytest.mark.parametrize("name", ["readme.md", "ReadMe.md", "README.MD"])
+def test_preferred_readme_preserves_casing_within_request_budget(name):
+    paths = []
+
+    def handle(req):
+        paths.append(req.url.path)
+        if req.url.path == "/repos/example/repo/readme":
+            return httpx.Response(
+                200,
+                json={
+                    "type": "file",
+                    "name": name,
+                    "size": 5,
+                    "content": base64.b64encode(b"torch").decode(),
+                },
+            )
+        return httpx.Response(404)
+
+    with httpx.Client(transport=httpx.MockTransport(handle)) as client:
+        assert scan("example/repo", client) == [(name, "torch")]
+    assert len(paths) == 6
+
+
+@pytest.mark.parametrize("status", [403, 429, 503])
+def test_readme_api_errors_are_not_missing_files(status):
+    def handle(req):
+        return httpx.Response(status if req.url.path.endswith("/readme") else 404)
+
+    with httpx.Client(transport=httpx.MockTransport(handle)) as client:
+        with pytest.raises(ValueError, match=f"HTTP {status}"):
+            scan("example/repo", client)

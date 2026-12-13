@@ -44,7 +44,9 @@ def scan(slug, client=None):
         "app.py",
         "main.py",
     ):
-        r = client.get(f"https://api.github.com/repos/{slug}/contents/{file}")
+        # GitHub resolves the preferred README regardless of filename casing.
+        endpoint = "readme" if file == "README.md" else f"contents/{file}"
+        r = client.get(f"https://api.github.com/repos/{slug}/{endpoint}")
         if r.status_code == 404:
             continue
         if r.status_code != 200:
@@ -52,6 +54,8 @@ def scan(slug, client=None):
                 f"GitHub returned HTTP {r.status_code}. No complete scan is available."
             )
         data = r.json()
+        if endpoint == "readme":
+            file = data["name"]
         if data.get("type") != "file" or data.get("size", 0) > 100000:
             evidence.append((file, "Skipped: not a small regular file."))
             continue
